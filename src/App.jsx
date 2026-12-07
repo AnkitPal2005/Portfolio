@@ -1,878 +1,564 @@
 import { useState, useEffect, useRef } from 'react';
-import { motion, useScroll, useSpring, useInView } from 'framer-motion';
-import { 
+import { motion, MotionConfig } from 'framer-motion';
+import {
   FaGithub, FaLinkedin, FaEnvelope, FaPhone, FaMapMarkerAlt,
-  FaCode, FaServer, FaDatabase, FaTools, FaGraduationCap,
-  FaDownload, FaCopy, FaCheck, FaBriefcase, FaExternalLinkAlt
+  FaDownload, FaCopy, FaCheck, FaArrowRight, FaArrowUp,
 } from 'react-icons/fa';
 import './App.css';
 
-// 1. High Performance Starry Space Canvas Background
-function StarBackground() {
-  const canvasRef = useRef(null);
+/* ------------------------------------------------------------------ */
+/* Content                                                             */
+/* ------------------------------------------------------------------ */
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    let animationFrameId;
-    let stars = [];
-    const starCount = 130;
+const profile = {
+  name: 'Ankit Pal',
+  role: 'Software Engineer',
+  company: 'WottaCore Digital Solutions',
+  intro:
+    'Full stack developer building production web applications with ASP.NET Core, Angular, React and Node.js — from database design and secure APIs to the interfaces people use every day.',
+  about: [
+    'I am a Software Engineer at WottaCore Digital Solutions, where I build and maintain enterprise web applications using ASP.NET Core, Angular, SQL Server and PostgreSQL.',
+    'My work spans frontend development, backend API design, database modelling, authentication systems, bug fixing and manual testing on live production applications. I enjoy turning real-world problems into reliable software, and I keep sharpening my engineering skills through hands-on projects.',
+  ],
+  email: 'ap70232789@gmail.com',
+  phone: '+91 88180 65531',
+  phoneRaw: '+918818065531',
+  location: 'Yamunanagar, Haryana, India',
+  github: 'https://github.com/AnkitPal2005',
+  linkedin: 'https://www.linkedin.com/in/ankit-pal-971859280',
+  resume: '/resume/Ankit_Pal_Resume.pdf',
+  photo: '/images/AnkitPhoto.jpg',
+};
 
-    const resizeCanvas = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
+const skills = [
+  {
+    group: 'Frontend',
+    items: ['Angular', 'React.js', 'TypeScript', 'JavaScript', 'HTML5', 'CSS3', 'Bootstrap', 'jQuery', 'Razor Views'],
+  },
+  {
+    group: 'Backend',
+    items: ['ASP.NET Core MVC', 'ASP.NET Core Web API', 'C#', 'Node.js', 'Express.js', 'REST APIs'],
+  },
+  {
+    group: 'Databases',
+    items: ['SQL Server', 'PostgreSQL', 'MongoDB', 'Dapper'],
+  },
+  {
+    group: 'Security & Tools',
+    items: ['ASP.NET Core Identity', 'JWT', 'Role-Based Authorization', 'Git', 'GitHub', 'Manual Testing', 'Bug Tracking'],
+  },
+];
 
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
+const experience = [
+  {
+    role: 'Software Engineer',
+    company: 'WottaCore Digital Solutions',
+    period: 'Mar 2026 — Present',
+    current: true,
+    points: [
+      'Build enterprise web applications with ASP.NET Core and Angular.',
+      'Design secure REST APIs, role-based authentication and database schemas.',
+      'Optimise SQL Server and PostgreSQL queries for production workloads.',
+      'Ship features with product and development teams in an Agile workflow.',
+    ],
+  },
+  {
+    role: 'Software Developer Intern',
+    company: 'WottaCore Digital Solutions',
+    period: 'Jan 2026 — Mar 2026',
+    points: [
+      'Developed Angular components and pages for dynamic user portals.',
+      'Worked on ASP.NET Core backend services and database design.',
+      'Handled API integration, feature enhancements and manual testing on production apps.',
+    ],
+  },
+  {
+    role: 'Industrial Trainee',
+    company: 'CodeQuotient',
+    period: 'Jul 2025 — Sep 2025',
+    points: [
+      'Built full stack applications with Node.js, Express.js and MongoDB.',
+      'Developed responsive interfaces and REST APIs on sprint schedules.',
+    ],
+  },
+  {
+    role: 'Summer Trainee',
+    company: 'CodeQuotient',
+    period: 'Jul 2024 — Aug 2024',
+    points: [
+      'Strengthened fundamentals in HTML5, CSS3 and modern JavaScript.',
+      'Built mini projects including a stopwatch and an online code compiler.',
+    ],
+  },
+];
 
-    // Create stars
-    for (let i = 0; i < starCount; i++) {
-      stars.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        radius: Math.random() * 1.1 + 0.3,
-        baseAlpha: Math.random() * 0.7 + 0.3,
-        twinkleSpeed: 0.01 + Math.random() * 0.03,
-        angle: Math.random() * Math.PI * 2,
-        speed: Math.random() * 0.04 + 0.015
-      });
-    }
+const education = [
+  {
+    degree: 'Bachelor of Computer Applications',
+    field: 'Cloud Technology & Information Security',
+    institution: 'Kurukshetra University',
+    period: '2023 — Present',
+    grade: '8.67 CGPA',
+  },
+  {
+    degree: 'Senior Secondary (Non-Medical)',
+    field: 'Physics, Chemistry, Mathematics',
+    institution: 'Govt Model Sanskriti Sr Sec School, Chhachhrauli',
+    period: '2022 — 2023',
+    grade: '60%',
+  },
+  {
+    degree: 'Secondary Education',
+    field: 'General Studies',
+    institution: 'Guru Nanak Public School, Chhachhrauli',
+    period: '2020 — 2021',
+    grade: '93%',
+  },
+];
 
-    // Shooting stars
-    let shootingStars = [];
+const projects = [
+  {
+    title: 'School Management System',
+    description:
+      'An education ERP for managing academic workflows, with separate portals for admins, teachers and students.',
+    highlights: ['Role-based authentication', 'Attendance & notes', 'Dashboards and reports', 'PDF generation'],
+    tech: ['ASP.NET Core MVC', 'Dapper', 'SQL Server', 'Identity'],
+    category: 'ASP.NET Core',
+    github: 'https://github.com/AnkitPal2005',
+  },
+  {
+    title: 'Teacher Management System',
+    description:
+      'An administration tool for managing teacher records with validation, search and filtering.',
+    highlights: ['CRUD operations', 'Server-side validation', 'Search & filters', 'Responsive UI'],
+    tech: ['ASP.NET Core MVC', 'Dapper', 'SQL Server'],
+    category: 'ASP.NET Core',
+    github: 'https://github.com/AnkitPal2005',
+  },
+  {
+    title: 'Resume Builder',
+    description:
+      'A template-based resume designer that turns user input into a formatted, downloadable resume.',
+    highlights: ['Dynamic resume creation', 'Template-based layouts', 'PDF export'],
+    tech: ['ASP.NET Core MVC', 'SQL Server', 'jQuery'],
+    category: 'ASP.NET Core',
+    github: 'https://github.com/AnkitPal2005',
+  },
+  {
+    title: 'Text Editor',
+    description:
+      'A rich text editor with formatting tools and secure, persistent document storage.',
+    highlights: ['Rich text editing', 'Formatting toolbar', 'Secure storage'],
+    tech: ['React.js', 'Node.js', 'Express.js', 'MongoDB'],
+    category: 'React / Node',
+    github: 'https://github.com/AnkitPal2005/Text-Editor',
+  },
+  {
+    title: 'Schedule Sync',
+    description:
+      'A conflict-free staff timetable manager with a leave approval workflow.',
+    highlights: ['Timetable management', 'Leave approvals', 'Role-based access'],
+    tech: ['Node.js', 'Express.js', 'MongoDB', 'JavaScript'],
+    category: 'React / Node',
+    github: 'https://github.com/AnkitPal2005/time-table-mng',
+  },
+];
 
-    const addShootingStar = () => {
-      if (shootingStars.length < 2 && Math.random() < 0.007) {
-        shootingStars.push({
-          x: Math.random() * canvas.width * 0.6,
-          y: 0,
-          dx: Math.random() * 4 + 3,
-          dy: Math.random() * 3 + 2,
-          length: Math.random() * 80 + 40,
-          speed: Math.random() * 4 + 4,
-          alpha: 1
-        });
-      }
-    };
+const navItems = [
+  { id: 'about', label: 'About' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'contact', label: 'Contact' },
+];
 
-    const draw = (time) => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      
-      // Draw background stars
-      stars.forEach(star => {
-        star.x += Math.cos(star.angle) * star.speed;
-        star.y += Math.sin(star.angle) * star.speed;
+const filters = ['All', 'ASP.NET Core', 'React / Node'];
 
-        // Wrap boundaries
-        if (star.x < 0) star.x = canvas.width;
-        if (star.x > canvas.width) star.x = 0;
-        if (star.y < 0) star.y = canvas.height;
-        if (star.y > canvas.height) star.y = 0;
+/* ------------------------------------------------------------------ */
+/* Helpers                                                             */
+/* ------------------------------------------------------------------ */
 
-        const currentAlpha = star.baseAlpha + Math.sin(time * star.twinkleSpeed) * 0.35;
-        const clampedAlpha = Math.max(0.1, Math.min(1, currentAlpha));
+const reveal = {
+  initial: { opacity: 0, y: 16 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: '-60px' },
+  transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+};
 
-        ctx.beginPath();
-        ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${clampedAlpha})`;
-        ctx.fill();
-      });
-
-      // Draw shooting stars
-      addShootingStar();
-      for (let i = shootingStars.length - 1; i >= 0; i--) {
-        const ss = shootingStars[i];
-        
-        ctx.beginPath();
-        const grad = ctx.createLinearGradient(ss.x, ss.y, ss.x - ss.dx, ss.y - ss.dy);
-        grad.addColorStop(0, `rgba(255, 255, 255, ${ss.alpha})`);
-        grad.addColorStop(1, 'rgba(139, 92, 246, 0)');
-        
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.5;
-        ctx.moveTo(ss.x, ss.y);
-        ctx.lineTo(ss.x - ss.dx * (ss.length / 10), ss.y - ss.dy * (ss.length / 10));
-        ctx.stroke();
-
-        ss.x += ss.dx * 1.5;
-        ss.y += ss.dy * 1.5;
-        ss.alpha -= 0.018;
-
-        if (ss.alpha <= 0 || ss.x > canvas.width || ss.y > canvas.height) {
-          shootingStars.splice(i, 1);
-        }
-      }
-
-      animationFrameId = requestAnimationFrame((t) => draw(t * 0.05));
-    };
-
-    draw(0);
-
-    return () => {
-      window.removeEventListener('resize', resizeCanvas);
-      cancelAnimationFrame(animationFrameId);
-    };
-  }, []);
-
-  return <canvas ref={canvasRef} style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 0 }} />;
-}
-
-// 2. Interactive Count-Up Animation Component for Stats
-function StatCounter({ value, duration = 1.5 }) {
-  const [count, setCount] = useState(0);
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.5 });
-
-  useEffect(() => {
-    if (!isInView) return;
-    let startTimestamp = null;
-    const target = parseFloat(value);
-    const isFloat = value.includes('.');
-
-    const step = (timestamp) => {
-      if (!startTimestamp) startTimestamp = timestamp;
-      const progress = Math.min((timestamp - startTimestamp) / (duration * 1000), 1);
-      const current = progress * target;
-      
-      setCount(isFloat ? current.toFixed(2) : Math.floor(current));
-
-      if (progress < 1) {
-        window.requestAnimationFrame(step);
-      } else {
-        setCount(value);
-      }
-    };
-
-    window.requestAnimationFrame(step);
-  }, [isInView, value, duration]);
-
-  return <span ref={ref}>{count}</span>;
-}
-
-// 3. 3D Tilt Hover Effect Card Component
-function ProjectCard({ project }) {
-  const [style, setStyle] = useState({ transform: 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)' });
-
-  const handleMouseMove = (e) => {
-    const card = e.currentTarget;
-    const box = card.getBoundingClientRect();
-    const x = e.clientX - box.left - box.width / 2;
-    const y = e.clientY - box.top - box.height / 2;
-    
-    // Soft tilt angles (max 8 degrees)
-    const rotateX = -(y / (box.height / 2)) * 8;
-    const rotateY = (x / (box.width / 2)) * 8;
-
-    setStyle({
-      transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.025, 1.025, 1.025)`
-    });
-  };
-
-  const handleMouseLeave = () => {
-    setStyle({
-      transform: 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)'
-    });
-  };
-
+function Section({ id, eyebrow, title, children }) {
   return (
-    <motion.div 
-      layout
-      style={style}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className="project-card"
-      whileHover={{ y: -6 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-    >
-      <div className="project-header-bar">
-        <div className="project-icon-box">
-          <FaCode />
-        </div>
-        <div className="project-links">
-          <a 
-            href={project.github} 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            className="project-link-icon" 
-            title="View Code on GitHub"
-            aria-label="GitHub Repository"
-          >
-            <FaGithub />
-          </a>
-        </div>
+    <section id={id} className="section">
+      <div className="container">
+        <motion.header className="section-head" {...reveal}>
+          <span className="eyebrow">{eyebrow}</span>
+          <h2>{title}</h2>
+        </motion.header>
+        {children}
       </div>
-
-      <div className="project-info-box">
-        <h3>{project.title}</h3>
-        <p className="project-description">{project.description}</p>
-        
-        <div className="project-features-title">Core Highlights</div>
-        <ul className="project-features-list">
-          {project.features.map((feat, fIdx) => (
-            <li key={fIdx}>{feat}</li>
-          ))}
-        </ul>
-
-        <div className="project-tech-tags">
-          {project.tech.map((tag, tIdx) => (
-            <span key={tIdx} className="project-tech-badge">{tag}</span>
-          ))}
-        </div>
-      </div>
-    </motion.div>
+    </section>
   );
 }
 
+function useActiveSection(ids) {
+  const [active, setActive] = useState('');
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [ids]);
+  return active;
+}
+
+const sectionIds = ['home', ...navItems.map((n) => n.id)];
+
+/* ------------------------------------------------------------------ */
+/* App                                                                 */
+/* ------------------------------------------------------------------ */
+
 function App() {
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [projectFilter, setProjectFilter] = useState('All');
-  const [toastMessage, setToastMessage] = useState('');
-  const [copiedField, setCopiedField] = useState('');
-  const [activeSection, setActiveSection] = useState('home');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [filter, setFilter] = useState('All');
+  const [copied, setCopied] = useState('');
+  const [toast, setToast] = useState('');
+  const active = useActiveSection(sectionIds);
 
-  // Scroll tracking for Top Progress Indicator
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 25,
-    restDelta: 0.001
-  });
-
-  // Watch Scroll for Navbar Glow & Scroll Spy highlighting
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
-
-      // Scroll Spy Logic
-      const sections = ['home', 'about', 'skills', 'experience', 'projects', 'contact'];
-      const scrollPosition = window.scrollY + 240;
-
-      for (const section of sections) {
-        const el = document.getElementById(section);
-        if (el) {
-          const top = el.offsetTop;
-          const height = el.offsetHeight;
-          if (scrollPosition >= top && scrollPosition < top + height) {
-            setActiveSection(section);
-            break;
-          }
-        }
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const toggleMobileMenu = () => setMobileMenuOpen(!mobileMenuOpen);
-  const closeMobileMenu = () => setMobileMenuOpen(false);
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : '';
+  }, [menuOpen]);
 
-  // Clipboard Copier helper
-  const handleCopy = (text, label) => {
+  const toastTimer = useRef();
+  const showToast = (message) => {
+    setToast(message);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(''), 2600);
+  };
+
+  const copy = (text, label) => {
     navigator.clipboard.writeText(text).then(() => {
-      setCopiedField(label);
-      setToastMessage(`Copied ${label} to clipboard!`);
-      setTimeout(() => {
-        setCopiedField('');
-        setToastMessage('');
-      }, 3000);
+      setCopied(label);
+      showToast(`${label} copied to clipboard`);
+      window.setTimeout(() => setCopied(''), 2600);
     });
   };
 
-  // Stagger configurations
-  const fadeInUp = {
-    hidden: { opacity: 0, y: 35 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: 'easeOut' } }
-  };
-
-  const staggerContainer = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.12 }
-    }
-  };
-
-  // Profile data definitions
-  const profile = {
-    name: 'Ankit Pal',
-    title: 'Software Engineer | Full Stack Developer',
-    role: 'Software Engineer @ WottaCore Digital Solutions',
-    tagline: 'ASP.NET Core • Angular • React • Node.js',
-    about: 'I am a Full Stack Developer currently working as a Software Engineer at WottaCore Digital Solutions. I have hands-on experience in building scalable web applications using ASP.NET Core, Angular, React, Node.js, SQL Server, PostgreSQL and MongoDB.',
-    aboutDetails: 'My experience includes frontend development, backend API development, database design, authentication systems, bug fixing, manual testing and working on production-level applications. I enjoy solving real-world problems and continuously improving my software engineering skills through practical development and real-world projects.',
-    email: 'ap70232789@gmail.com',
-    phone: '+918818065531',
-    location: 'Yamunanagar, Haryana, India',
-    github: 'https://github.com/AnkitPal2005',
-    linkedin: 'https://www.linkedin.com/in/ankit-pal-971859280'
-  };
-
-  const skillsData = [
-    {
-      category: 'Frontend Development',
-      icon: <FaCode style={{ color: '#06b6d4' }} />,
-      skills: ['Angular', 'React.js', 'JavaScript', 'TypeScript', 'HTML5', 'CSS3', 'Bootstrap', 'jQuery', 'Razor Views']
-    },
-    {
-      category: 'Backend Architecture',
-      icon: <FaServer style={{ color: '#8b5cf6' }} />,
-      skills: ['ASP.NET Core MVC', 'ASP.NET Core Web API', 'C#', 'Node.js', 'Express.js']
-    },
-    {
-      category: 'Database Systems & ORM',
-      icon: <FaDatabase style={{ color: '#10b981' }} />,
-      skills: ['SQL Server', 'PostgreSQL', 'MongoDB', 'Dapper']
-    },
-    {
-      category: 'Authentication & Development Tools',
-      icon: <FaTools style={{ color: '#3b82f6' }} />,
-      skills: ['ASP.NET Core Identity', 'JWT Authentication', 'Role-Based Authorization', 'Git', 'GitHub', 'Manual Testing', 'Bug Tracking', 'REST APIs', 'API Development']
-    }
-  ];
-
-  const projectsData = [
-    {
-      id: 1,
-      title: 'School Management System',
-      description: 'Educational ERP system designed for managing academic workflows, secure user operations, and graphical report compilation.',
-      tech: ['ASP.NET Core MVC', 'Dapper', 'SQL Server', 'Identity', 'Bootstrap', 'jQuery'],
-      features: ['Role-Based Authentication', 'Admin, Teacher, and Student Modules', 'Attendance Management', 'Notes Management', 'Dashboard and Reports', 'PDF Generation'],
-      category: 'ASP.NET Core',
-      github: 'https://github.com/AnkitPal2005'
-    },
-    {
-      id: 2,
-      title: 'Teacher Management System',
-      description: 'Administration manager supporting secure operations, filters, data checking, and optimized data persistence.',
-      tech: ['ASP.NET Core MVC', 'Dapper', 'SQL Server'],
-      features: ['CRUD Operations', 'Validation', 'Search and Filtering', 'Responsive UI'],
-      category: 'ASP.NET Core',
-      github: 'https://github.com/AnkitPal2005'
-    },
-    {
-      id: 3,
-      title: 'Resume Builder',
-      description: 'A responsive layout designer which exports formatted templates based on dynamic user entries.',
-      tech: ['ASP.NET Core MVC', 'SQL Server', 'jQuery'],
-      features: ['Dynamic Resume Creation', 'Template Based Design', 'PDF Export'],
-      category: 'ASP.NET Core',
-      github: 'https://github.com/AnkitPal2005'
-    },
-    {
-      id: 4,
-      title: 'Text Editor',
-      description: 'A cloud-enabled rich word processor providing client formatting options and secure persistent database storage.',
-      tech: ['React.js', 'Node.js', 'Express.js', 'MongoDB'],
-      features: ['Rich Text Editing', 'Formatting Tools', 'Secure Data Storage'],
-      category: 'React / Node',
-      github: 'https://github.com/AnkitPal2005/Text-Editor'
-    },
-    {
-      id: 5,
-      title: 'Schedule Sync',
-      description: 'Conflict-free staff timetable manager integrating calendar views and employee leave logs.',
-      tech: ['Node.js', 'Express.js', 'MongoDB', 'JavaScript'],
-      features: ['Timetable Management', 'Leave Approval Workflow', 'Role-Based Access Control'],
-      category: 'React / Node',
-      github: 'https://github.com/AnkitPal2005/time-table-mng'
-    }
-  ];
-
-  const experienceData = [
-    {
-      role: 'Software Engineer | Full Stack Developer',
-      company: 'WottaCore Digital Solutions',
-      period: 'Mar 2026 - Present',
-      tasks: [
-        'Architecting and developing enterprise-grade web applications with ASP.NET Core and Angular.',
-        'Designing secure REST APIs, role-based authentication systems, and database schemas.',
-        'Optimizing SQL Server & PostgreSQL queries for high-performance production workloads.',
-        'Collaborating with cross-functional product and dev teams to ship features using Agile methodologies.'
-      ]
-    },
-    {
-      role: 'Software Developer Intern',
-      company: 'WottaCore Digital Solutions',
-      period: 'Jan 2026 - Mar 2026',
-      tasks: [
-        'Developed Angular applications and components for dynamic user portals.',
-        'Worked on ASP.NET Core backend services and database designs.',
-        'API integration, feature enhancements, and manual testing on production applications.',
-        'Collaborated with development teams on production release builds.'
-      ]
-    },
-    {
-      role: 'Trainee',
-      company: 'CodeQuotient Industrial Training',
-      period: 'Jul 2025 – Sep 2025',
-      tasks: [
-        'Built full-stack web applications utilizing Node.js, Express.js, and MongoDB.',
-        'Developed responsive user interfaces and robust REST APIs.',
-        'Strengthened problem-solving skills under sprint schedules.'
-      ]
-    },
-    {
-      role: 'Summer Training',
-      company: 'CodeQuotient',
-      period: 'Jul 2024 - Aug 2024',
-      tasks: [
-        'Focused on core frontend development technologies including HTML5, CSS3, and JavaScript ES6+.',
-        'Built mini projects including Stopwatch and Online Code Compiler demonstrating practical skills.',
-        'Enhanced problem-solving abilities and strengthened programming fundamentals.'
-      ]
-    }
-  ];
-
-  const educationData = [
-    {
-      degree: 'Bachelor of Computer Applications (BCA)',
-      field: 'Cloud Technology & Information Security',
-      institution: 'Kurukshetra University',
-      period: '2023 – Present',
-      grade: '8.67 CGPA'
-    },
-    {
-      degree: 'Senior Secondary (Non-Medical)',
-      field: 'Science curriculum (PCM)',
-      institution: 'Govt Model Sanskriti Sr Sec School, Chhachhrauli',
-      period: '2022 – 2023',
-      grade: '60%'
-    },
-    {
-      degree: 'Secondary Education',
-      field: 'Standard General Studies',
-      institution: 'Guru Nanak Public School, Chhachhrauli',
-      period: '2020 – 2021',
-      grade: '93%'
-    }
-  ];
-
-  const filteredProjects = projectFilter === 'All' 
-    ? projectsData 
-    : projectsData.filter(proj => proj.category === projectFilter);
+  const visibleProjects =
+    filter === 'All' ? projects : projects.filter((p) => p.category === filter);
 
   return (
-    <div className="app">
-      {/* 1. HTML5 Canvas Starfield Background */}
-      <StarBackground />
+    <MotionConfig reducedMotion="user">
+      <div className="app">
+        {/* Navigation */}
+        <nav className={`nav ${scrolled ? 'nav--scrolled' : ''}`}>
+          <div className="container nav__inner">
+            <a href="#home" className="nav__brand" onClick={() => setMenuOpen(false)}>
+              <span className="nav__mark">AP</span>
+              <span>Ankit Pal</span>
+            </a>
 
-      {/* 2. Scroll Progress Bar at the top */}
-      <motion.div className="scroll-progress" style={{ scaleX }} />
-
-      {/* Navigation */}
-      <nav className={`navbar ${scrolled ? 'scrolled' : ''}`}>
-        <div className="nav-container">
-          <a href="#home" className="nav-logo" aria-label="Ankit Pal Logo">
-            <div className="nav-logo-circle">AP</div>
-            <span className="nav-logo-text">Ankit Pal</span>
-          </a>
-          
-          <ul className={`nav-links ${mobileMenuOpen ? 'active' : ''}`}>
-            <li><a href="#home" className={activeSection === 'home' ? 'active' : ''} onClick={closeMobileMenu}>Home</a></li>
-            <li><a href="#about" className={activeSection === 'about' ? 'active' : ''} onClick={closeMobileMenu}>About</a></li>
-            <li><a href="#skills" className={activeSection === 'skills' ? 'active' : ''} onClick={closeMobileMenu}>Skills</a></li>
-            <li><a href="#experience" className={activeSection === 'experience' ? 'active' : ''} onClick={closeMobileMenu}>Experience</a></li>
-            <li><a href="#projects" className={activeSection === 'projects' ? 'active' : ''} onClick={closeMobileMenu}>Projects</a></li>
-            <li><a href="#contact" className={activeSection === 'contact' ? 'active' : ''} onClick={closeMobileMenu}>Contact</a></li>
-          </ul>
-
-          <button 
-            className="mobile-menu-btn" 
-            onClick={toggleMobileMenu} 
-            aria-label="Toggle Navigation Menu"
-          >
-            <span style={{ fontSize: '1.75rem' }}>{mobileMenuOpen ? '✕' : '☰'}</span>
-          </button>
-        </div>
-      </nav>
-
-      {/* Mobile Menu Overlay */}
-      {mobileMenuOpen && (
-        <div className="mobile-menu-overlay" onClick={closeMobileMenu}></div>
-      )}
-
-      {/* Hero Section */}
-      <section id="home" className="hero">
-        <div className="hero-grid">
-          <motion.div 
-            initial="hidden"
-            animate="visible"
-            variants={staggerContainer}
-            className="hero-left"
-          >
-            <motion.div variants={fadeInUp} className="hero-tagline-badge">
-              <span className="hero-tagline-dot" />
-              <span>{profile.role}</span>
-            </motion.div>
-            
-            <motion.h1 variants={fadeInUp} className="hero-title">
-              Hi, I'm <span className="name">{profile.name}</span>
-            </motion.h1>
-
-            <motion.div variants={fadeInUp} className="hero-subtitle">
-              <span>{profile.title}</span>
-            </motion.div>
-
-            <motion.p variants={fadeInUp} className="hero-description">
-              Full Stack Developer specializing in building enterprise backend APIs and responsive user interfaces. 
-              Experienced in <strong style={{ color: '#fff' }}>ASP.NET Core, Angular, React, and Node.js</strong>.
-            </motion.p>
-
-            <motion.div variants={fadeInUp} className="hero-cta">
-              <a 
-                href="/resume/Ankit_Pal_Resume.pdf"
-                download="Ankit_Pal_Resume.pdf"
-                className="btn btn-primary"
-                onClick={() => {
-                  setToastMessage("Downloading Resume PDF...");
-                  setTimeout(() => setToastMessage(''), 3000);
-                }}
-              >
-                Download Resume <FaDownload />
-              </a>
-              <a href="#contact" className="btn btn-secondary">
-                Contact Me <FaEnvelope />
-              </a>
-            </motion.div>
-          </motion.div>
-
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8 }}
-            className="hero-card-container"
-          >
-            <div className="premium-card">
-              <div className="card-image-wrap animate-float">
-                <img 
-                  src="/images/AnkitImage.jpg" 
-                  alt={profile.name} 
-                  className="card-image" 
-                  onError={(e) => {
-                    e.target.src = "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=400";
-                  }}
-                />
-              </div>
-              <div className="card-info">
-                <h3>{profile.name}</h3>
-                <p>Software Engineer @ WottaCore Digital Solutions</p>
-                <span className="card-tagline">{profile.tagline}</span>
-              </div>
-              <div className="card-socials">
-                <a href={profile.github} target="_blank" rel="noopener noreferrer" className="card-social-btn" aria-label="GitHub">
-                  <FaGithub />
+            <ul className={`nav__links ${menuOpen ? 'is-open' : ''}`}>
+              {navItems.map((item) => (
+                <li key={item.id}>
+                  <a
+                    href={`#${item.id}`}
+                    className={active === item.id ? 'is-active' : ''}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+              <li className="nav__cta-mobile">
+                <a href={profile.resume} download="Ankit_Pal_Resume.pdf" className="btn btn--primary">
+                  Resume <FaDownload />
                 </a>
-                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="card-social-btn" aria-label="LinkedIn">
-                  <FaLinkedin />
-                </a>
-                <a href={`mailto:${profile.email}`} className="card-social-btn" aria-label="Email">
-                  <FaEnvelope />
-                </a>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
+              </li>
+            </ul>
 
-      {/* About Section */}
-      <section id="about" className="section">
-        <div className="section-header">
-          <span className="section-subtitle">Profile Details</span>
-          <h2 className="section-title">About <span className="gradient-title">Me</span></h2>
-        </div>
+            <a href={profile.resume} download="Ankit_Pal_Resume.pdf" className="btn btn--ghost btn--sm nav__cta">
+              Resume <FaDownload />
+            </a>
 
-        <div className="about-grid">
-          <div className="about-text">
-            <p>{profile.about}</p>
-            <p>{profile.aboutDetails}</p>
-            
-            <div style={{ marginTop: '1rem' }}>
-              <a href="#contact" className="btn btn-secondary">
-                Get Contact Details <FaPhone />
-              </a>
-            </div>
+            <button
+              className={`nav__toggle ${menuOpen ? 'is-open' : ''}`}
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-label="Toggle menu"
+              aria-expanded={menuOpen}
+            >
+              <span /><span />
+            </button>
           </div>
+        </nav>
 
-          <div className="about-stats">
-            <div className="about-stat-card">
-              <div className="about-stat-num">
-                <StatCounter value="8.67" />
+        {/* Hero */}
+        <header id="home" className="hero">
+          <div className="hero__backdrop" aria-hidden="true" />
+          <div className="container hero__grid">
+            <motion.div
+              className="hero__text"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <span className="status">
+                <span className="status__dot" />
+                {profile.role} at {profile.company}
+              </span>
+              <h1>
+                Hi, I'm {profile.name}.
+                <span className="hero__sub">I build reliable web applications.</span>
+              </h1>
+              <p className="hero__intro">{profile.intro}</p>
+
+              <div className="hero__actions">
+                <a href="#projects" className="btn btn--primary">
+                  View my work <FaArrowRight />
+                </a>
+                <a
+                  href={profile.resume}
+                  download="Ankit_Pal_Resume.pdf"
+                  className="btn btn--ghost"
+                  onClick={() => showToast('Downloading resume…')}
+                >
+                  Download resume <FaDownload />
+                </a>
               </div>
-              <div className="about-stat-label">BCA CGPA</div>
-            </div>
-            <div className="about-stat-card">
-              <div className="about-stat-num">
-                <StatCounter value="5" />
+
+              <div className="hero__social">
+                <a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><FaGithub /></a>
+                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><FaLinkedin /></a>
+                <a href={`mailto:${profile.email}`} aria-label="Email"><FaEnvelope /></a>
+                <span className="hero__location"><FaMapMarkerAlt /> {profile.location}</span>
               </div>
-              <div className="about-stat-label">Featured Projects</div>
-            </div>
-            <div className="about-stat-card">
-              <div className="about-stat-num">
-                <StatCounter value="2" />
-              </div>
-              <div className="about-stat-label">Roles Completed</div>
-            </div>
-            <div className="about-stat-card">
-              <div className="about-stat-num">
-                <StatCounter value="100" />%
-              </div>
-              <div className="about-stat-label">Production Devoted</div>
-            </div>
+            </motion.div>
+
+            <motion.div
+              className="hero__photo"
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <img src={profile.photo} alt={`Portrait of ${profile.name}`} />
+            </motion.div>
           </div>
-        </div>
-      </section>
+        </header>
 
-      {/* Skills Section */}
-      <section id="skills" className="section">
-        <div className="section-header">
-          <span className="section-subtitle">Capabilities</span>
-          <h2 className="section-title">Technical <span className="gradient-title">Skills</span></h2>
-        </div>
+        {/* About */}
+        <Section id="about" eyebrow="About" title="A little about me">
+          <div className="about">
+            <motion.div className="about__text" {...reveal}>
+              {profile.about.map((p, i) => <p key={i}>{p}</p>)}
+            </motion.div>
+            <motion.dl className="stats" {...reveal}>
+              <div className="stat">
+                <dt>BCA CGPA</dt>
+                <dd>8.67</dd>
+              </div>
+              <div className="stat">
+                <dt>Featured projects</dt>
+                <dd>{projects.length}</dd>
+              </div>
+              <div className="stat">
+                <dt>Roles & trainings</dt>
+                <dd>{experience.length}</dd>
+              </div>
+              <div className="stat">
+                <dt>Core stack</dt>
+                <dd className="stat__text">.NET · Angular</dd>
+              </div>
+            </motion.dl>
+          </div>
+        </Section>
 
-        <div className="skills-container">
-          <div className="skills-grid">
-            {skillsData.map((cat, idx) => (
-              <motion.div 
-                key={idx} 
-                variants={fadeInUp}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: '-80px' }}
-                className="skill-card"
-              >
-                <div className="skill-card-header">
-                  <div className="skill-card-icon">
-                    {cat.icon}
-                  </div>
-                  <h3>{cat.category}</h3>
+        {/* Experience */}
+        <Section id="experience" eyebrow="Experience" title="Where I've worked">
+          <ol className="timeline">
+            {experience.map((job, i) => (
+              <motion.li key={i} className="timeline__item" {...reveal}>
+                <div className="timeline__meta">
+                  <span className="timeline__period">{job.period}</span>
+                  {job.current && <span className="tag tag--accent">Current</span>}
                 </div>
-                <div className="skill-items-list">
-                  {cat.skills.map((skill, skIdx) => (
-                    <span key={skIdx} className="skill-badge">{skill}</span>
-                  ))}
+                <div className="timeline__body">
+                  <h3>{job.role}</h3>
+                  <p className="timeline__org">{job.company}</p>
+                  <ul>
+                    {job.points.map((pt, j) => <li key={j}>{pt}</li>)}
+                  </ul>
                 </div>
-              </motion.div>
+              </motion.li>
+            ))}
+          </ol>
+
+          <h3 className="subhead">Education</h3>
+          <div className="edu">
+            {education.map((e, i) => (
+              <motion.article key={i} className="card edu__card" {...reveal}>
+                <span className="timeline__period">{e.period}</span>
+                <h4>{e.degree}</h4>
+                <p className="edu__field">{e.field}</p>
+                <p className="edu__school">{e.institution}</p>
+                <span className="tag">{e.grade}</span>
+              </motion.article>
             ))}
           </div>
-        </div>
-      </section>
+        </Section>
 
-      {/* Experience & Education Timelines */}
-      <section id="experience" className="section">
-        <div className="timeline-section-grid">
-          {/* Work Experience */}
-          <motion.div 
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-80px' }}
-            variants={staggerContainer}
-          >
-            <h3 className="timeline-column-title">
-              <FaBriefcase style={{ color: '#8b5cf6' }} /> Experience
-            </h3>
-            <div className="timeline-wrapper">
-              <div className="timeline-glow-line" />
-              {experienceData.map((exp, idx) => (
-                <div key={idx} className="timeline-node">
-                  <div className="timeline-dot" />
-                  <span className="timeline-date-pill">{exp.period}</span>
-                  <div className="timeline-content-card">
-                    <h4 className="timeline-role">{exp.role}</h4>
-                    <div className="timeline-org">{exp.company}</div>
-                    <ul className="timeline-desc-list">
-                      {exp.tasks.map((task, tIdx) => (
-                        <li key={tIdx}>{task}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-
-          {/* Education */}
-          <motion.div 
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: '-80px' }}
-            variants={staggerContainer}
-          >
-            <h3 className="timeline-column-title">
-              <FaGraduationCap style={{ color: '#06b6d4' }} /> Education
-            </h3>
-            <div className="timeline-wrapper">
-              <div className="timeline-glow-line" style={{ background: 'linear-gradient(to bottom, var(--accent-cyan), var(--accent-emerald))' }} />
-              {educationData.map((edu, idx) => (
-                <div key={idx} className="timeline-node">
-                  <div className="timeline-dot" />
-                  <span className="timeline-date-pill">{edu.period}</span>
-                  <div className="timeline-content-card">
-                    <h4 className="timeline-role">{edu.degree}</h4>
-                    <div className="timeline-org">{edu.institution}</div>
-                    <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{edu.field}</p>
-                    <span className="timeline-grade">{edu.grade}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Projects Section */}
-      <section id="projects" className="section">
-        <div className="section-header">
-          <span className="section-subtitle">Showcase</span>
-          <h2 className="section-title">Featured <span className="gradient-title">Projects</span></h2>
-        </div>
-
-        <div className="projects-container">
-          <div className="projects-filter-bar">
-            {['All', 'ASP.NET Core', 'React / Node'].map((filter) => (
+        {/* Projects */}
+        <Section id="projects" eyebrow="Projects" title="Things I've built">
+          <div className="filters" role="tablist">
+            {filters.map((f) => (
               <button
-                key={filter}
-                className={`skills-tab-btn ${projectFilter === filter ? 'active' : ''}`}
-                onClick={() => setProjectFilter(filter)}
+                key={f}
+                role="tab"
+                aria-selected={filter === f}
+                className={`filters__btn ${filter === f ? 'is-active' : ''}`}
+                onClick={() => setFilter(f)}
               >
-                {filter}
+                {f}
               </button>
             ))}
           </div>
 
-          <motion.div layout className="projects-grid">
-            {filteredProjects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+          <motion.div layout className="projects">
+            {visibleProjects.map((p) => (
+              <motion.article
+                layout
+                key={p.title}
+                className="card project"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35 }}
+              >
+                <div className="project__top">
+                  <span className="project__category">{p.category}</span>
+                  <a
+                    href={p.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="project__link"
+                    aria-label={`${p.title} on GitHub`}
+                  >
+                    <FaGithub />
+                  </a>
+                </div>
+                <h3>{p.title}</h3>
+                <p className="project__desc">{p.description}</p>
+                <ul className="project__highlights">
+                  {p.highlights.map((h) => <li key={h}>{h}</li>)}
+                </ul>
+                <div className="project__tech">
+                  {p.tech.map((t) => <span key={t} className="tag">{t}</span>)}
+                </div>
+              </motion.article>
             ))}
           </motion.div>
-        </div>
-      </section>
+        </Section>
 
-      {/* Contact Section */}
-      <section id="contact" className="section">
-        <div className="section-header">
-          <span className="section-subtitle">Say Hello</span>
-          <h2 className="section-title">Connect with <span className="gradient-title">Me</span></h2>
-        </div>
-
-        <div className="contact-grid">
-          <div className="contact-info-cards">
-            <div className="contact-info-card">
-              <div className="contact-card-icon">
-                <FaEnvelope />
-              </div>
-              <div className="contact-card-details">
-                <h4>Email Address</h4>
-                <a href={`mailto:${profile.email}`}>{profile.email}</a>
-              </div>
-            </div>
-
-            <div className="contact-info-card">
-              <div className="contact-card-icon">
-                <FaPhone />
-              </div>
-              <div className="contact-card-details">
-                <h4>Phone Call</h4>
-                <a href={`tel:${profile.phone}`}>{profile.phone}</a>
-              </div>
-            </div>
-
-            <div className="contact-info-card">
-              <div className="contact-card-icon">
-                <FaMapMarkerAlt />
-              </div>
-              <div className="contact-card-details">
-                <h4>Current Base</h4>
-                <p>{profile.location}</p>
-              </div>
-            </div>
+        {/* Skills */}
+        <Section id="skills" eyebrow="Skills" title="Tools I work with">
+          <div className="skills">
+            {skills.map((s) => (
+              <motion.div key={s.group} className="skills__row" {...reveal}>
+                <h3>{s.group}</h3>
+                <div className="skills__items">
+                  {s.items.map((it) => <span key={it} className="tag tag--lg">{it}</span>)}
+                </div>
+              </motion.div>
+            ))}
           </div>
+        </Section>
 
-          <div className="contact-action-pane">
-            <div className="contact-pane-header">
-              <h3>Direct Recruitment Actions</h3>
-              <p>One-click actions to download resume or copy contact details.</p>
-            </div>
-            
-            <div className="contact-quick-buttons">
-              <div className="contact-interactive-row">
-                <div className="contact-label-pair">
-                  <span className="lbl">Hiring Manager Email</span>
-                  <span className="val">{profile.email}</span>
+        {/* Contact */}
+        <section id="contact" className="section">
+          <div className="container">
+            <motion.div className="contact" {...reveal}>
+              <span className="eyebrow">Contact</span>
+              <h2>Let's build something together.</h2>
+              <p className="contact__lead">
+                I'm open to full stack and .NET roles, freelance work and collaborations.
+                The quickest way to reach me is by email.
+              </p>
+
+              <div className="contact__rows">
+                <div className="contact__row">
+                  <FaEnvelope className="contact__icon" />
+                  <a href={`mailto:${profile.email}`}>{profile.email}</a>
+                  <button
+                    className="icon-btn"
+                    onClick={() => copy(profile.email, 'Email')}
+                    aria-label="Copy email"
+                  >
+                    {copied === 'Email' ? <FaCheck /> : <FaCopy />}
+                  </button>
                 </div>
-                <button 
-                  className={`copy-btn ${copiedField === 'Email' ? 'copied' : ''}`}
-                  onClick={() => handleCopy(profile.email, 'Email')}
-                  title="Copy Email Address"
-                  aria-label="Copy Email"
-                >
-                  {copiedField === 'Email' ? <FaCheck /> : <FaCopy />}
-                </button>
+                <div className="contact__row">
+                  <FaPhone className="contact__icon" />
+                  <a href={`tel:${profile.phoneRaw}`}>{profile.phone}</a>
+                  <button
+                    className="icon-btn"
+                    onClick={() => copy(profile.phoneRaw, 'Phone number')}
+                    aria-label="Copy phone number"
+                  >
+                    {copied === 'Phone number' ? <FaCheck /> : <FaCopy />}
+                  </button>
+                </div>
               </div>
 
-              <div className="contact-interactive-row">
-                <div className="contact-label-pair">
-                  <span className="lbl">Contact Number</span>
-                  <span className="val">{profile.phone}</span>
-                </div>
-                <button 
-                  className={`copy-btn ${copiedField === 'Phone' ? 'copied' : ''}`}
-                  onClick={() => handleCopy(profile.phone, 'Phone')}
-                  title="Copy Phone Number"
-                  aria-label="Copy Phone"
-                >
-                  {copiedField === 'Phone' ? <FaCheck /> : <FaCopy />}
-                </button>
-              </div>
-
-              <div style={{ marginTop: '0.75rem', width: '100%' }}>
-                <a 
-                  href="/resume/Ankit_Pal_Resume.pdf"
+              <div className="contact__actions">
+                <a href={`mailto:${profile.email}`} className="btn btn--primary">
+                  Send an email <FaArrowRight />
+                </a>
+                <a
+                  href={profile.resume}
                   download="Ankit_Pal_Resume.pdf"
-                  className="btn btn-primary"
-                  style={{ width: '100%', justifyContent: 'center' }}
-                  onClick={() => {
-                    setToastMessage("Downloading Resume PDF...");
-                    setTimeout(() => setToastMessage(''), 3000);
-                  }}
+                  className="btn btn--ghost"
+                  onClick={() => showToast('Downloading resume…')}
                 >
-                  Download CV / Resume <FaDownload />
+                  Download resume <FaDownload />
                 </a>
               </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Footer */}
+        <footer className="footer">
+          <div className="container footer__inner">
+            <p>© {new Date().getFullYear()} Ankit Pal</p>
+            <div className="footer__links">
+              <a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><FaGithub /></a>
+              <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><FaLinkedin /></a>
+              <a href={`mailto:${profile.email}`} aria-label="Email"><FaEnvelope /></a>
+              <a href="#home" aria-label="Back to top"><FaArrowUp /></a>
             </div>
           </div>
-        </div>
-      </section>
+        </footer>
 
-      {/* Floating toast notification */}
-      {toastMessage && (
-        <div className="toast-alert animate-fadeIn">
-          <FaCheck style={{ color: '#10b981' }} />
-          <span>{toastMessage}</span>
-        </div>
-      )}
-
-      {/* Footer */}
-      <footer className="footer">
-        <div className="footer-container">
-          <div className="footer-socials">
-            <a href={profile.github} target="_blank" rel="noopener noreferrer" className="card-social-btn" aria-label="GitHub">
-              <FaGithub />
-            </a>
-            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="card-social-btn" aria-label="LinkedIn">
-              <FaLinkedin />
-            </a>
-            <a href={`mailto:${profile.email}`} className="card-social-btn" aria-label="Email">
-              <FaEnvelope />
-            </a>
+        {toast && (
+          <div className="toast" role="status">
+            <FaCheck /> {toast}
           </div>
-          <p>© {new Date().getFullYear()} Ankit Pal. Engineered with React & Passion.</p>
-        </div>
-      </footer>
-    </div>
+        )}
+      </div>
+    </MotionConfig>
   );
 }
 
